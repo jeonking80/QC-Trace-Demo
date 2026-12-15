@@ -20,7 +20,7 @@ public class IndexModel(QcTraceDbContext db, QcCommands qc) : QcPageModel
     public string? Q { get; set; }
 
     public List<Lot> Lots { get; private set; } = [];
-    /// <summary>LOT별 가장 최근 불합격·보류 판정 사유(생산 담당도 이유를 알 수 있게, 집 PC 피드백 B2)</summary>
+    /// <summary>LOT별 가장 최근 불합격·보류 판정 사유(생산 담당도 이유를 알 수 있게, 실사용 피드백 B2)</summary>
     public Dictionary<int, (string Verdict, string? Reason, string Inspector)> LatestIssue { get; private set; } = new();
     public List<SelectListItem> ItemOptions { get; private set; } = [];
     /// <summary>검사자가 보낸 일정 회신 중 확인을 기다리는 것(검사 일정, 2026-11-01 사용자 요청)</summary>

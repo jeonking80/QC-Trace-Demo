@@ -3,7 +3,7 @@ using QcTrace.Web.Data.Seed;
 
 namespace QcTrace.Web.Services;
 
-/// <summary>LOT의 지금 상태에서 다음에 누가 무엇을 해야 하는지(집 PC 피드백 B4). LOT 상세와 작업 화면 안내가 같이 쓴다.</summary>
+/// <summary>LOT의 지금 상태에서 다음에 누가 무엇을 해야 하는지(실사용 피드백 B4). LOT 상세와 작업 화면 안내가 같이 쓴다.</summary>
 public static class LotNextStep
 {
     public sealed record Step(string Role, string RoleLabel, string Text, string Path);

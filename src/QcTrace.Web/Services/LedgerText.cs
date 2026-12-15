@@ -3,7 +3,7 @@ using QcTrace.Web.Data.Entities;
 namespace QcTrace.Web.Services;
 
 /// <summary>
-/// 원장 행을 사람이 읽는 한 줄로 바꾼다. 원장 데이터는 그대로 두고 화면 표시만 바꾼다(집 PC 피드백 B5).
+/// 원장 행을 사람이 읽는 한 줄로 바꾼다. 원장 데이터는 그대로 두고 화면 표시만 바꾼다(실사용 피드백 B5).
 /// 한 업무 동작(같은 종류·같은 근거 행·같은 시각)이 원장에서는 −/+ 여러 행이므로, 묶어서 "불합격 → 폐기 15개"처럼 한 줄로 쓴다.
 /// </summary>
 public static class LedgerText

@@ -72,7 +72,7 @@ public static class DashboardEndpoints
             SELECT LotNo AS Value FROM dbo.vw_LotReconciliation WHERE State = N'Mismatch'
             """).ToListAsync();
 
-        // 불합격 처리 현황(집 PC 피드백 B6): 처리 대기 불합격 수량(모든 LOT), 오늘 폐기·재검사로 돌린 수량
+        // 불합격 처리 현황(실사용 피드백 B6): 처리 대기 불합격 수량(모든 LOT), 오늘 폐기·재검사로 돌린 수량
         var todayFromUtc = Kst.StartOfDayUtc(today);
         var tomorrowFromUtc = Kst.StartOfDayUtc(today.AddDays(1));   // 일별 뷰와 같은 기준: 오늘 00:00 이상, 내일 00:00 미만
         var pendingFailed = await db.LotQuantities.AsNoTracking().Where(q => q.Failed > 0)
@@ -124,7 +124,7 @@ public static class DashboardEndpoints
         List<QcQueries.DelayedLot> delayed, List<string> mismatches, ClaimsPrincipal user, DateTime now,
         List<(string LotNo, string State, DateTime? ProposedDueAt)>? schedules = null)
     {
-        // 보는 사람에게 처리 역할이 없으면 LOT 상세로 간다(집 PC 피드백 B1)
+        // 보는 사람에게 처리 역할이 없으면 LOT 상세로 간다(실사용 피드백 B1)
         string Ledger(string lotNo) => "/Trace/Lot/" + Uri.EscapeDataString(lotNo);
         string Work(string role, string path, string lotNo) => user.IsInRole(role) ? path : Ledger(lotNo);
 

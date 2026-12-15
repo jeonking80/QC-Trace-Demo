@@ -10,7 +10,7 @@ test('관리자 첫 화면은 대시보드이고 프레임워크 없이 값을 �
   await expect(admin.locator('[data-kpi="waiting"]')).not.toHaveText('–');
   expect(await admin.evaluate(() => !!(window.React || window.Vue || window.angular))).toBe(false);
   await shot(admin, '02-dashboard');
-  // 상단 카드를 누르면 해당 LOT 목록이 열린다(집 PC 피드백: 눌러도 스크롤만 됨)
+  // 상단 카드를 누르면 해당 LOT 목록이 열린다(실사용 피드백: 눌러도 스크롤만 됨)
   await admin.click('a.kpi[href="/Trace?need=delayed"]');
   await expect(admin).toHaveURL(/\/Trace\?need=delayed/);
   await expect(admin.locator('#trace-need')).toContainText('검사 지연');
@@ -21,7 +21,7 @@ test('관리자 첫 화면은 대시보드이고 프레임워크 없이 값을 �
   await shot(admin, '10-reports');
 });
 
-test('생산 담당은 LOT 화면 하나에서 찾고, 상세에서 불합격 사유와 다음 할 일을 본다 (집 PC 피드백 B1·B2·B4, 메뉴 통합)', async ({ browser }) => {
+test('생산 담당은 LOT 화면 하나에서 찾고, 상세에서 불합격 사유와 다음 할 일을 본다 (실사용 피드백 B1·B2·B4, 메뉴 통합)', async ({ browser }) => {
   // 다른 역할은 "LOT 조회" 메뉴로 찾는다
   const inspector = await loginAs(browser, 'inspector1');
   await inspector.goto('/Trace');

@@ -4,7 +4,7 @@ using QcTrace.IntegrationTests.Infrastructure;
 
 namespace QcTrace.IntegrationTests.Screens;
 
-/// <summary>LOT 상세·조회(집 PC 피드백 B1·B2·B3·B6)</summary>
+/// <summary>LOT 상세·조회(실사용 피드백 B1·B2·B3·B6)</summary>
 [Collection(SqlServerCollection.Name)]
 public sealed class LotDetailTests(SqlServerFixture fixture) : IDisposable
 {

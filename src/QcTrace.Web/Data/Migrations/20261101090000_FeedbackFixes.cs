@@ -6,7 +6,7 @@ using QcTrace.Web.Data.Sql;
 namespace QcTrace.Web.Data.Migrations
 {
     /// <summary>
-    /// 집 PC 피드백 결함 수정(스키마 변경 없음).
+    /// 실사용 피드백 결함 수정(스키마 변경 없음).
     /// A2: 불합격이 남은 LOT은 출하 완료가 되지 않게 상태 규칙 수정(V7), 이미 그렇게 된 LOT은 검사 완료로 되돌림.
     /// A1: 검사 의뢰 시각은 있는데 원장에 검사 의뢰 행이 없는 LOT(이전 시드)에 Request 행 보충. 원장은 추가만 하므로 지우지 않는다.
     /// </summary>

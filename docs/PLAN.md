@@ -127,16 +127,18 @@ R11은 2026-11-01 단위 6 검증에서 나온 문제(서버가 규격 밖 측�
 | 프론트 | Razor + 순수 JS, 대시보드는 fetch API | 의존성 최소화 |
 | 보고서 | ClosedXML로 엑셀 생성, Hosted Service로 매일 실행 | 운영 자동화 요건 |
 | 테스트 | xUnit (단위·통합), Testcontainers (실제 SQL Server), Playwright (E2E) | 결과 검증 |
-| 검증 실행 | 로컬 Docker | GitHub Actions는 쓰지 않음(2026-11-01 사용자 결정) |
+| 검증 실행 | GitHub Actions CI + 로컬 Docker | 빌드·Docker·규칙/통합 테스트는 CI 자동 검증, E2E·독립 대조는 로컬 Docker 재현 |
 | 배포 | Docker Compose (앱 + SQL Server) | 한 명령으로 재현 |
 
 **MS-SQL에서 보여줄 것**
 
 - 저장 프로시저 `usp_RegisterLot`, `usp_RequestInspection`, `usp_ApplyInspection`, `usp_DisposeFailed`, `usp_ApproveShipment`, `usp_ShipLot`: 트랜잭션, `UPDLOCK` 행 잠금, 멱등 키 검사
+- 검사 일정 협의 `usp_ProposeSchedule`, `usp_RespondSchedule`, `usp_DecideSchedule`: 긴급·기한 회신, 수락/거절, 결정권자 최종 기한 및 `ScheduleEvents` 추가 전용 이력
 - 역할 변경 `usp_SetUserRoles`: 관리자만, 사유 필수, 바뀐 역할마다 `RoleChanges`에 기록
 - 재고 대사 뷰 `vw_LotReconciliation`: 현재 수량 ↔ 원장 합, 생산 등식, R9 초과 보류를 DB에서 판정
 - 유니크 제약 `(RequestKey)`로 중복 반영 차단
 - 원장 테이블은 INSERT만 허용, UPDATE·DELETE 트리거로 거부
+- `ALLOW_SNAPSHOT_ISOLATION` 활성화로 독립 대조 앱의 무잠금 시점 스냅샷 읽기 지원
 - 조회 인덱스: LOT 상태별, 기간별 원장 조회
 - 일일 집계 뷰 `vw_DailyQcSummary`
 
@@ -204,7 +206,7 @@ R11은 2026-11-01 단위 6 검증에서 나온 문제(서버가 규격 밖 측�
 
 **검증 실행 규칙**
 
-- 빌드, 단위·통합 테스트, Playwright, 독립 대조는 모두 로컬 Docker에서 실행하고 결과를 기록합니다. GitHub Actions CI는 쓰지 않습니다(2026-11-01 사용자 결정).
+- 빌드·Docker 이미지·단위/통합 테스트는 GitHub Actions CI(`.github/workflows/ci.yml`)와 로컬 Docker에서 모두 실행합니다. Playwright E2E와 독립 대조는 로컬 Docker에서 실행하고 결과를 기록합니다.
 
 **문서에 적을 것과 적지 않을 것**
 
@@ -227,9 +229,9 @@ R11은 2026-11-01 단위 6 검증에서 나온 문제(서버가 규격 밖 측�
 | 8 | 대시보드 | 순수 HTML·JS, fetch로 /api/dashboard 호출, 조치 목록 클릭 시 해당 화면 이동 | React 없이 동작 | 3 |
 | 9 | 자동화 | Hosted Service로 매일 08:00 엑셀 보고서 생성, 검사 지연 LOT(48시간 초과) 알림 목록 | 보고서 파일 생성 확인 | 4 |
 | 10 | 독립 대조·E2E·문서 | 콘솔 대조 앱, Playwright 시나리오 3개, README·추적표·화면 캡처 | 전부 통과, 캡처 10장 | 4 |
-| 추가 | 불량 유형·폐기 권한 (2026-11-01) | 불량 유형 목록(기타 직접 입력), 폐기는 관리자만 | 전부 통과, 캡처 17장 | - |
-| 추가 | 검사 일정 협의·대시보드 카드 (2026-11-01) | 긴급·희망 기한 의뢰, 검사자 회신, 수락/거절, 결정권자 최종 기한, 카드 → LOT 목록 | 전부 통과, 캡처 15장 | - |
-| 추가 | 집 PC 사용 피드백 반영 (2026-11-01) | A1 시드 검사 의뢰 원장, A2 불합격 남은 LOT의 출하 완료 표시, A3 데모 비밀번호, B1~B6 사용성 | 전부 통과, 캡처 12장 | - |
+| 추가 1 | 실사용 점검 피드백 반영 (2026-11-01) | A1 시드 검사 의뢰 원장, A2 불합격 남은 LOT의 출하 완료 표시, A3 데모 비밀번호, B1~B6 사용성 | 전부 통과, 캡처 12장 | - |
+| 추가 2 | 검사 일정 협의·대시보드 카드 (2026-11-01) | 긴급·희망 기한 의뢰, 검사자 회신, 수락/거절, 결정권자 최종 기한, 카드 → LOT 목록 | 전부 통과, 캡처 15장 | - |
+| 추가 3 | 불량 유형·폐기 권한 (2026-11-01) | 불량 유형 목록(기타 직접 입력), 폐기는 관리자만 | 전부 통과, 캡처 17장 | - |
 
 **세션 운영 규칙**
 
@@ -252,11 +254,11 @@ R11은 2026-11-01 단위 6 검증에서 나온 문제(서버가 규격 밖 측�
 **표현 원칙**
 
 - 특정 회사의 실제 공정·품목·검사 기준을 반영한 것처럼 쓰지 않습니다. 모든 데이터는 가상이라고 표기합니다.
-- "C# 숙련", "MS-SQL 능숙"이라고 쓰지 않습니다. "AI 에이전트로 .NET·MS-SQL 환경에서 구현하고 테스트·독립 대조로 검증했다"로 씁니다.
+- "C# 숙련", "MS-SQL 능숙"이라고 쓰지 않습니다. "요구사항·업무 규칙·검증 기준을 직접 설계하고 AI 에이전트로 .NET·MS-SQL 환경에서 구현한 뒤 테스트·독립 대조로 검증했다"로 씁니다.
 - 테스트 수는 자동화 실행 건수라고 밝히고, 성능 수치는 측정하지 않았으면 적지 않습니다.
 
 **기술 위험**
 
-- Testcontainers로 SQL Server를 띄우면 첫 실행이 느립니다(이미지 1.5GB 이상). 검증은 7장 규칙대로 로컬에서만 합니다.
-- Windows가 아닌 환경(Mac M1 등)에서는 SQL Server 2022 이미지가 안 뜰 수 있습니다. 그 경우 `azure-sql-edge` 이미지로 대체하고 README에 적습니다.
+- Testcontainers로 SQL Server를 띄우면 첫 실행이 느립니다(이미지 1.5GB 이상).
+- Apple Silicon(M1~M4) Mac에서는 SQL Server 2022 이미지가 ARM 네이티브를 지원하지 않으므로, Docker Desktop에서 Rosetta 2 에뮬레이션(`platform: linux/amd64`)을 켜고 실행합니다.
 - ClosedXML 엑셀 생성은 한글 글꼴 문제가 없지만, PDF 변환은 범위에서 뺍니다.

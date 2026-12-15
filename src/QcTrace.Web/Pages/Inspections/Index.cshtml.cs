@@ -9,7 +9,7 @@ public class IndexModel(QcTraceDbContext db) : QcPageModel
 {
     public List<Lot> ToInspect { get; private set; } = [];
     public List<Lot> ToDispose { get; private set; } = [];
-    /// <summary>최근 처리 내역: 검사·정정·재검사·폐기(집 PC 피드백 B3). mine=1이면 내가 한 것만</summary>
+    /// <summary>최근 처리 내역: 검사·정정·재검사·폐기(실사용 피드백 B3). mine=1이면 내가 한 것만</summary>
     [Microsoft.AspNetCore.Mvc.BindProperty(SupportsGet = true)] public bool Mine { get; set; }
     public List<QcTrace.Web.Services.LedgerText.Event> Recent { get; private set; } = [];
 

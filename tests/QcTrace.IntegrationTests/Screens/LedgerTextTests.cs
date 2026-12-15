@@ -2,7 +2,7 @@ using QcTrace.Web.Services;
 
 namespace QcTrace.IntegrationTests.Screens;
 
-/// <summary>원장 행을 한 줄·한글로 묶어 표시(집 PC 피드백 B5). DB 없이 문장만 확인한다.</summary>
+/// <summary>원장 행을 한 줄·한글로 묶어 표시(실사용 피드백 B5). DB 없이 문장만 확인한다.</summary>
 public class LedgerTextTests
 {
     private static readonly DateTime At = new(2026, 11, 1, 1, 0, 0, DateTimeKind.Utc);

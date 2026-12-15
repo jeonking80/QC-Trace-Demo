@@ -8,7 +8,7 @@ using QcTrace.Web.Services;
 namespace QcTrace.Web.Pages.Trace;
 
 /// <summary>
-/// LOT 상세(집 PC 피드백 B1·B2). 역할이 있는 사용자 누구나 본다(조회 전용).
+/// LOT 상세(실사용 피드백 B1·B2). 역할이 있는 사용자 누구나 본다(조회 전용).
 /// 수량 현황, 다음 할 일, 검사(사유·측정값·검사자), 승인·출하, 불합격 처리, 일어난 순서대로의 이력을 한 화면에 모은다.
 /// </summary>
 public class LotModel(QcTraceDbContext db) : QcPageModel

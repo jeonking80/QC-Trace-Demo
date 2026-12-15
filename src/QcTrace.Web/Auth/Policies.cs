@@ -27,7 +27,7 @@ public static class Policies
         ("/Approvals", Approver),
         ("/Shipments", Shipper),
         ("/Admin", Admin),
-        ("/Trace", AnyRole),              // LOT 조회·상세: 역할이 있는 사용자 누구나(집 PC 피드백 B1)
+        ("/Trace", AnyRole),              // LOT 조회·상세: 역할이 있는 사용자 누구나(실사용 피드백 B1)
         ("/Schedule", ScheduleDecider),   // 거절된 검사 일정의 최종 기한 결정
     ];
 

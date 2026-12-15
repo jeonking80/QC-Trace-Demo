@@ -22,7 +22,7 @@ public class LedgerModel(QcTraceDbContext db) : QcPageModel
     [BindProperty(SupportsGet = true)] public string? Kind { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? From { get; set; }
     [BindProperty(SupportsGet = true)] public DateOnly? To { get; set; }
-    /// <summary>raw: 원장 행 그대로(−/+ 행 각각). 기본은 동작 한 건을 한 줄로(집 PC 피드백 B5)</summary>
+    /// <summary>raw: 원장 행 그대로(−/+ 행 각각). 기본은 동작 한 건을 한 줄로(실사용 피드백 B5)</summary>
     [BindProperty(SupportsGet = true)] public string? Show { get; set; }
     public bool IsRaw => Show == "raw";
     public List<LedgerText.Event> Events { get; private set; } = [];
