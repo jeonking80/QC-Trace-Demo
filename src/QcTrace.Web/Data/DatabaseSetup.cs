@@ -27,8 +27,29 @@ public static class DatabaseSetup
         await using var adminDb = new QcTraceDbContext(options);
 
         await adminDb.Database.MigrateAsync();
+        await EnsureSnapshotIsolationAsync(adminConnectionString, logger);
         await EnsureAppLoginAsync(adminConnectionString, configuration.GetConnectionString("QcTrace")!, logger);
         await DbSeeder.SeedAsync(services, adminDb, configuration, logger);
+    }
+
+    /// <summary>
+    /// 독립 대조(tools/Reconcile)가 운영 쓰기를 막지 않으면서 팬텀 읽기 없는 시점 스냅샷을 읽도록 ALLOW_SNAPSHOT_ISOLATION을 켠다.
+    /// </summary>
+    public static async Task EnsureSnapshotIsolationAsync(string adminConnectionString, ILogger? logger = null)
+    {
+        const string sql = """
+            IF (SELECT snapshot_isolation_state FROM sys.databases WHERE database_id = DB_ID()) = 0
+            BEGIN
+                DECLARE @stmt nvarchar(max) = N'ALTER DATABASE ' + QUOTENAME(DB_NAME()) + N' SET ALLOW_SNAPSHOT_ISOLATION ON;';
+                EXEC (@stmt);
+            END;
+            """;
+
+        await using var connection = new SqlConnection(adminConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync();
+        logger?.LogInformation("DB 스냅샷 격리(ALLOW_SNAPSHOT_ISOLATION) 확인 완료");
     }
 
     /// <summary>

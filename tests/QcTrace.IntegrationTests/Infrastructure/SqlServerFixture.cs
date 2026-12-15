@@ -47,6 +47,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
         {
             await db.Database.MigrateAsync();
         }
+        await DatabaseSetup.EnsureSnapshotIsolationAsync(AdminConnectionString);
         await DatabaseSetup.EnsureAppLoginAsync(AdminConnectionString, AppConnectionString);
         await SeedUsersAndItemAsync();
     }

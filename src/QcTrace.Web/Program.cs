@@ -105,11 +105,25 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", true))
     await DatabaseSetup.InitializeAsync(scope.ServiceProvider, app.Configuration, app.Logger);
 }
 
-// /api 예외는 ApiExceptionHandler가 ProblemDetails로, 화면 예외는 /Error 페이지로 보낸다
-if (!app.Environment.IsDevelopment())
+// /api 예외는 모든 환경에서 ApiExceptionHandler가 ProblemDetails로 처리하고, 화면 예외는 비개발 환경에서 /Error 페이지로 보낸다
+if (app.Environment.IsDevelopment())
+{
+    app.UseWhen(
+        ctx => ctx.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase),
+        apiApp => apiApp.UseExceptionHandler(_ => { }));
+}
+else
 {
     app.UseExceptionHandler("/Error");
 }
+// 기본 보안 응답 헤더(MIME 스니핑·클릭재킹·외부 Referrer 유출 방지)
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    await next();
+});
 // 403·404 등 본문 없는 오류 응답은 상태 코드를 유지한 채 안내 페이지를 보여준다
 app.UseStatusCodePagesWithReExecute("/Status", "?code={0}");
 app.UseStaticFiles();

@@ -48,13 +48,25 @@ public sealed class Snapshot
     public int ApprovalCount { get; private set; }
     public int ShipmentCount { get; private set; }
 
-    /// <summary>한 번의 스냅샷 트랜잭션에서 읽는다(읽는 도중 업무가 진행돼도 시점이 어긋나지 않게).</summary>
+    /// <summary>
+    /// 한 번의 스냅샷 트랜잭션에서 읽는다(읽는 도중 새 검사·출하가 커밋돼도 팬텀 읽기 없이 시점이 맞도록).
+    /// DB에 ALLOW_SNAPSHOT_ISOLATION이 켜져 있으면 Snapshot(쓰기 블로킹 없음), 아니면 Serializable로 동작한다.
+    /// </summary>
     public static async Task<Snapshot> LoadAsync(string connectionString)
     {
         var s = new Snapshot();
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync();
-        await using var tx = (SqlTransaction)await connection.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead);
+
+        var isolation = System.Data.IsolationLevel.Serializable;
+        await using (var check = new SqlCommand("SELECT snapshot_isolation_state FROM sys.databases WHERE database_id = DB_ID()", connection))
+        {
+            if (await check.ExecuteScalarAsync() is byte state && state == 1)
+            {
+                isolation = System.Data.IsolationLevel.Snapshot;
+            }
+        }
+        await using var tx = (SqlTransaction)await connection.BeginTransactionAsync(isolation);
 
         async Task ReadAsync(string sql, Action<SqlDataReader> row)
         {

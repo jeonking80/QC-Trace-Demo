@@ -42,7 +42,7 @@ public sealed class CommandApiTests(SqlServerFixture fixture) : IDisposable
     {
         var producer = _factory.ClientFor("producer");
         var reg = await Send(producer, Post("/api/lots", new { itemId = fixture.ItemId, producedQty = 40, producedOn = "2030-03-01", shift = "B조" }));
-        Assert.Equal(HttpStatusCode.OK, reg.Status);
+        Assert.Equal(HttpStatusCode.Created, reg.Status);
         var lot = reg.Body.GetProperty("lotId").GetInt32();
         Assert.StartsWith("LOT-20300301-", reg.Body.GetProperty("lotNo").GetString());
 
@@ -63,6 +63,49 @@ public sealed class CommandApiTests(SqlServerFixture fixture) : IDisposable
 
         Assert.Equal(new Quantities(0, 40, 0, 0, 25, 0), await _db.QuantitiesAsync(lot));
         await _db.AssertLedgerMatchesAsync(lot);
+    }
+
+    [Fact(DisplayName = "일정 협의 API: 긴급 의뢰 → 검사자 회신 → 생산 거절 → 승인권자 최종 결정")]
+    public async Task ScheduleApi_FullFlow()
+    {
+        var producer = _factory.ClientFor("producer");
+        var reg = await Send(producer, Post("/api/lots", new { itemId = fixture.ItemId, producedQty = 20, producedOn = "2030-03-02", shift = "A조" }));
+        Assert.Equal(HttpStatusCode.Created, reg.Status);
+        var lot = reg.Body.GetProperty("lotId").GetInt32();
+
+        var due1 = DateTime.UtcNow.AddHours(6);
+        var req = await Send(producer, Post($"/api/lots/{lot}/inspection-request",
+            new { priority = "Urgent", priorityReason = "고객 긴급 납기", dueAtUtc = due1 }));
+        Assert.Equal(HttpStatusCode.OK, req.Status);
+
+        var due2 = DateTime.UtcNow.AddHours(12);
+        var prop = await Send(_factory.ClientFor("inspector1"), Post($"/api/lots/{lot}/schedule/propose",
+            new { dueAtUtc = due2, reason = "장비 점검 후 가능" }));
+        Assert.Equal(HttpStatusCode.OK, prop.Status);
+
+        var resp = await Send(producer, Post($"/api/lots/{lot}/schedule/respond",
+            new { decision = "Reject", reason = "출하 차량 배정 시간 초과" }));
+        Assert.Equal(HttpStatusCode.OK, resp.Status);
+
+        var due3 = DateTime.UtcNow.AddHours(8);
+        var dec = await Send(_factory.ClientFor("approver"), Post($"/api/lots/{lot}/schedule/decide",
+            new { dueAtUtc = due3, reason = "우선 배정으로 단축" }));
+        Assert.Equal(HttpStatusCode.OK, dec.Status);
+        Assert.Equal("Decided", dec.Body.GetProperty("scheduleState").GetString());
+    }
+
+    [Fact(DisplayName = "Development 환경에서도 /api/* 비즈니스 예외는 ProblemDetails JSON으로 반환된다")]
+    public async Task DevelopmentEnvironment_ApiErrors_ReturnProblemDetails()
+    {
+        using var devFactory = _factory.WithWebHostBuilder(b => b.UseSetting("Environment", "Development"));
+        var lot = await fixture.CreateLotAsync(10);
+        var client = devFactory.CreateClient();
+        client.DefaultRequestHeaders.Add(ApiFactory.UserHeader, "inspector1");
+
+        var r = await Send(client, Post($"/api/lots/{lot}/inspections", new { qty = 1, verdict = "Fail" }));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, r.Status);
+        Assert.Equal("R4", ErrorCode(r.Body));
+        Assert.Equal("application/problem+json", r.Response.Content.Headers.ContentType?.MediaType);
     }
 
     [Fact(DisplayName = "Idempotency-Key 헤더가 없으면 400 idempotency_key_required, SP는 호출되지 않는다")]
