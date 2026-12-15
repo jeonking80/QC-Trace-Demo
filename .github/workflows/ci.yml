@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: 빌드 및 Docker 이미지 검증
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: 패키지 복원
+        run: dotnet restore QcTrace.sln
+      - name: 솔루션 빌드 (Release)
+        run: dotnet build QcTrace.sln --no-restore -c Release
+      - name: Docker 이미지 빌드 검증
+        run: docker build -t qctrace-web:ci .
+
+  test:
+    name: 규칙·통합 테스트 (Testcontainers SQL Server)
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: 패키지 복원 및 빌드
+        run: dotnet build QcTrace.sln -c Release
+      - name: xUnit 규칙·통합 테스트 실행
+        run: dotnet test QcTrace.sln --no-build -c Release --logger "trx" --results-directory test-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dotnet-test-results
+          path: test-results

@@ -7,8 +7,11 @@ using QcTrace.Web.Data.Entities;
 
 namespace QcTrace.Web.Pages.Account;
 
-public class LoginModel(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager) : PageModel
+public class LoginModel(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager, IConfiguration configuration) : PageModel
 {
+    public bool ShowDemoAccounts => configuration.GetValue("Demo:ShowAccounts", true);
+    public string DemoPassword => configuration["Seed:DemoPassword"] ?? "12341234!";
+
     [BindProperty, Required(ErrorMessage = "아이디를 입력하세요.")]
     public string UserName { get; set; } = "";
 

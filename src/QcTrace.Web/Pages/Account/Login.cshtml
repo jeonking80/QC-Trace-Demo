@@ -20,6 +20,41 @@
             </div>
             <button type="submit" class="btn btn-primary w-100">로그인</button>
         </form>
-        <p class="text-muted small mt-3">데모 계정은 README를 참고하세요. 모든 데이터는 가상입니다.</p>
+        @if (Model.ShowDemoAccounts)
+        {
+            <div class="card mt-4">
+                <div class="card-body py-2 px-3">
+                    <div class="small fw-semibold mb-2">데모 계정 빠른 입력 <span class="text-muted fw-normal">(가상 데이터 전용)</span></div>
+                    <div class="d-flex flex-wrap gap-1" id="demo-accounts" data-password="@Model.DemoPassword">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="admin">관리자 (admin)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="producer">생산 담당 (producer)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="inspector1">검사자 1 (inspector1)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="inspector2">검사자 2 (inspector2)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="approver">승인권자 (approver)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="shipper">출하 담당 (shipper)</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-user="norole">역할 없음 (norole)</button>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted small mt-3">데모 계정은 README를 참고하세요. 모든 데이터는 가상입니다.</p>
+        }
     </div>
 </div>
+
+@section Scripts {
+    @if (Model.ShowDemoAccounts)
+    {
+        <script>
+            document.getElementById('demo-accounts')?.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-user]');
+                if (!btn) return;
+                document.getElementById('UserName').value = btn.dataset.user;
+                document.getElementById('Password').value = e.currentTarget.dataset.password;
+                document.getElementById('UserName').focus();
+            });
+        </script>
+    }
+}

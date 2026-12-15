@@ -1,0 +1,2 @@
+# 서드파티 정적 라이브러리는 GitHub 언어 통계에서 제외
+src/QcTrace.Web/wwwroot/lib/** linguist-vendored
