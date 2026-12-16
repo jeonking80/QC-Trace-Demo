@@ -12,7 +12,7 @@
 
 실제 Docker + SQL Server 2022 환경에서 7단계 전체 업무 흐름을 녹화한 시연 영상입니다(한글 자막 포함).
 
-- **영상 다운로드 / 보기**: [qc-trace-demo.mp4 (GitHub Release v1.0.0 · 5.1 MB)](https://github.com/jeonking80/QC-Trace-Demo/releases/download/v1.0.0/qc-trace-demo.mp4) · 저장소 내 파일: [docs/qc-trace-demo.mp4](docs/qc-trace-demo.mp4)
+- **브라우저 바로 재생**: [▶ 시연 영상 플레이어 열기 (GitHub Pages · 1분 38초)](https://jeonking80.github.io/QC-Trace-Demo/) · MP4 다운로드: [Release v1.0.0](https://github.com/jeonking80/QC-Trace-Demo/releases/download/v1.0.0/qc-trace-demo.mp4)
 - **수록 흐름**: `producer` LOT 등록(100 EA)·검사 의뢰 → `inspector1` 부분 합격(60/35 EA)·규격 초과 불합격(5 EA) → `admin` 역할 부여·R5 본인 검사 LOT 승인 차단 → `approver` 95 EA 승인 → `shipper` 100 EA 초과 출하 거절(R7)·95 EA 출하 → `admin` 대시보드·불변 원장·재고 대사(불일치 0건)·일일 보고서
 
 ## 핵심 설계와 특징
