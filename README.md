@@ -8,6 +8,13 @@
 
 ![운영 대시보드](docs/screenshots/02-dashboard.png)
 
+## 시연 영상 (1분 38초)
+
+실제 Docker + SQL Server 2022 환경에서 7단계 전체 업무 흐름을 녹화한 시연 영상입니다(한글 자막 포함).
+
+- **영상 다운로드 / 보기**: [qc-trace-demo.mp4 (GitHub Release v1.0.0 · 5.1 MB)](https://github.com/jeonking80/QC-Trace-Demo/releases/download/v1.0.0/qc-trace-demo.mp4) · 저장소 내 파일: [docs/qc-trace-demo.mp4](docs/qc-trace-demo.mp4)
+- **수록 흐름**: `producer` LOT 등록(100 EA)·검사 의뢰 → `inspector1` 부분 합격(60/35 EA)·규격 초과 불합격(5 EA) → `admin` 역할 부여·R5 본인 검사 LOT 승인 차단 → `approver` 95 EA 승인 → `shipper` 100 EA 초과 출하 거절(R7)·95 EA 출하 → `admin` 대시보드·불변 원장·재고 대사(불일치 0건)·일일 보고서
+
 ## 핵심 설계와 특징
 
 - **DB 레벨 무결성 강제**: 앱은 최소 권한 계정(`qctrace_app`)으로 접속하며 수량·원장·이력 테이블에 직접 쓰기 권한이 없습니다(`DENY`, 오류 229). 모든 변경은 저장 프로시저(`EXECUTE`) 단일 경로만 거치고, 원장·검사·승인·출하 테이블은 트리거로 `UPDATE`/`DELETE`를 차단합니다.
